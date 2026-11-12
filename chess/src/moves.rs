@@ -1,0 +1,27 @@
+use crate::Piece;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct Move {
+    pub(crate) source: (i8, i8),
+    pub(crate) dest: (i8, i8),
+    pub(crate) promotion: Option<Piece>,
+}
+
+impl Move {
+    pub fn new(source: (i8, i8), dest: (i8, i8), promotion: Option<Piece>) -> Move {
+        Move {
+            source,
+            dest,
+            promotion,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum MoveKind {
+    EnPassant,
+    DoublePush,
+    CastleQueenSide,
+    CastleKingSide,
+    Normal,
+}
