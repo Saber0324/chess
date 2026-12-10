@@ -1,7 +1,7 @@
 use crate::Board;
 use crate::Color;
 use crate::Piece;
-use crate::board::api::CastleRights;
+use crate::board::CastleRights;
 use crate::moves::Move;
 
 impl Board {
@@ -29,6 +29,7 @@ impl Board {
         false
     }
 
+    /// Returns true if the provided `square` is attacked by a piece of `by`'s `Color`.
     pub(super) fn is_square_attacked(&self, square: (i8, i8), by: Color) -> bool {
         let (file, rank) = square;
 
@@ -85,6 +86,8 @@ impl Board {
 
 impl Board {
     // Move logic
+
+    /// Generates all available moves for `piece` starting at `from`.
     pub fn generate_moves(&self, from: (i8, i8), piece: Piece) -> Vec<Move> {
         match piece {
             Piece::Knight(_) => self.generate_jumping_moves(from),

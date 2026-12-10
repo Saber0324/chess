@@ -1,6 +1,6 @@
 use crate::{
     Board, Color, Piece,
-    board::api::CastleRights,
+    board::CastleRights,
     moves::{Move, MoveKind},
 };
 
@@ -54,6 +54,11 @@ impl Board {
         }
     }
 
+    /// Checks if  `m` is a valid `Move`.
+    ///
+    /// # Errors
+    ///
+    /// Returns `IllegalMove` if the move does not pass the validation.
     pub(super) fn validate_move(&self, m: Move) -> Result<(), IllegalMove> {
         let (file, rank) = m.source;
         let source_piece = self.get_square(file, rank).ok_or(IllegalMove)?;
