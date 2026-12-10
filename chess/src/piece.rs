@@ -25,6 +25,7 @@ impl std::ops::Not for Color {
 }
 
 impl Piece {
+    /// Returns the inner `Color` of `self`.
     pub fn color(&self) -> Color {
         match self {
             Piece::Pawn(c)
@@ -36,6 +37,7 @@ impl Piece {
         }
     }
 
+    /// Displays the pieces as their FEN symbol.
     pub fn display(&self) -> char {
         let disp = match self {
             Piece::Pawn(_) => 'P',
@@ -53,6 +55,7 @@ impl Piece {
         }
     }
 
+    /// Returns the constructor of each piece.
     pub const ALL: [fn(Color) -> Piece; 6] = [
         Piece::Pawn,
         Piece::King,
