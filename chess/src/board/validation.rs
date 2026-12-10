@@ -101,10 +101,6 @@ impl Board {
     ///
     /// Panics when trying to move a missing piece.
     /// Changes the board without checking for legality.
-    ///
-    /// # Panics
-    ///
-    /// Panics when trying to move a missing piece.
     pub(super) fn apply_unchecked_move(&mut self, m: Move) {
         let (file, rank) = m.source;
         let (new_file, new_rank) = m.dest;
