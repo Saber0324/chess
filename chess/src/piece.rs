@@ -26,19 +26,19 @@ impl std::ops::Not for Color {
 
 impl Piece {
     /// Returns the inner `Color` of `self`.
-    pub fn color(&self) -> Color {
+    pub fn color(self) -> Color {
         match self {
             Piece::Pawn(c)
             | Piece::King(c)
             | Piece::Queen(c)
             | Piece::Bishop(c)
             | Piece::Knight(c)
-            | Piece::Rook(c) => *c,
+            | Piece::Rook(c) => c,
         }
     }
 
     /// Displays the pieces as their FEN symbol.
-    pub fn display(&self) -> char {
+    pub fn display(self) -> char {
         let disp = match self {
             Piece::Pawn(_) => 'P',
             Piece::King(_) => 'K',
@@ -64,4 +64,14 @@ impl Piece {
         Piece::Bishop,
         Piece::Knight,
     ];
+
+    /// Returns the max steps a piece can make from one point of the board
+    /// to another.
+    pub fn max_steps(self) -> i8 {
+        match self {
+            Piece::Pawn(_) => 2,
+            Piece::King(_) | Piece::Knight(_) => 1,
+            _ => 7,
+        }
+    }
 }
