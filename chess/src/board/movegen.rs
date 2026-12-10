@@ -29,6 +29,36 @@ impl Board {
         false
     }
 
+    fn generate_ray_moves(
+        &self,
+        from: (i8, i8),
+        color: Color,
+        offsets: &[(i8, i8)],
+        max_steps: i8,
+    ) -> Vec<Move> {
+        let mut out = Vec::new();
+        for &(df, dr) in offsets {
+            let mut pos = from;
+            for _ in 0..max_steps {
+                let Some(next) = Board::offset(pos.0, pos.1, df, dr) else {
+                    break;
+                };
+                let m = Move::new(from, next, None);
+                match self.get_square(next.0, next.1) {
+                    None => out.push(m),
+                    Some(p) => {
+                        if p.color() != color {
+                            out.push(m);
+                        }
+                        break;
+                    }
+                }
+                pos = next;
+            }
+        }
+        out
+    }
+
     /// Returns true if the provided `square` is attacked by a piece of `by`'s `Color`.
     pub(super) fn is_square_attacked(&self, square: (i8, i8), by: Color) -> bool {
         let (file, rank) = square;
@@ -123,17 +153,12 @@ impl Board {
 
         let selected_offsets = self.get_castle_rights(color).castle_offsets();
 
-        let mut possible_moves = Vec::new();
-        for (file_steps, rank_steps) in selected_offsets {
-            if let Some((n_file, n_rank)) = Board::offset(file, rank, *file_steps, *rank_steps) {
-                let blocked_by_own = matches!(self.get_square(n_file, n_rank), Some(piece) if piece.color() == color);
-                if !blocked_by_own {
-                    let m = Move::new(from, (n_file, n_rank), None);
-                    possible_moves.push(m);
-                }
-            }
-        }
-        possible_moves
+        self.generate_ray_moves(
+            from,
+            color,
+            selected_offsets,
+            Piece::King(color).max_steps(),
+        )
     }
 
     fn generate_jumping_moves(&self, from: (i8, i8)) -> Vec<Move> {
@@ -144,23 +169,13 @@ impl Board {
             None => return Vec::with_capacity(0),
         };
 
-        let selected_offets = match piece {
+        let selected_offsets = match piece {
             Piece::Knight(_) => Board::KNIGHT_OFFSETS,
             Piece::King(_) => Board::KING_OFFSETS,
             other => panic!("{other:?} does not use jumping moves."),
         };
 
-        let mut possible_moves = Vec::new();
-        for (file_steps, rank_steps) in selected_offets {
-            if let Some((n_file, n_rank)) = Board::offset(file, rank, *file_steps, *rank_steps) {
-                let blocked_by_own = matches!(self.get_square(n_file, n_rank), Some(piece) if piece.color() == color);
-                if !blocked_by_own {
-                    let m = Move::new(from, (n_file, n_rank), None);
-                    possible_moves.push(m);
-                }
-            }
-        }
-        possible_moves
+        self.generate_ray_moves(from, color, selected_offsets, piece.max_steps())
     }
 
     fn generate_sliding_moves(&self, from: (i8, i8)) -> Vec<Move> {
@@ -178,32 +193,14 @@ impl Board {
             result
         };
 
-        let selected_offets = match piece {
+        let selected_offsets = match piece {
             Piece::Rook(_) => Board::ROOK_OFFSETS,
             Piece::Bishop(_) => Board::BISHOP_OFFSETS,
             Piece::Queen(_) => queen_offsets.as_slice(),
             other => panic!("{other:?} does not use sliding moves."),
         };
 
-        let mut possible_moves = Vec::new();
-        for (file_steps, rank_steps) in selected_offets {
-            let (mut f, mut r) = from;
-            while let Some((n_file, n_rank)) = Board::offset(f, r, *file_steps, *rank_steps) {
-                let moves = Move::new((file, rank), (n_file, n_rank), None);
-                match self.get_square(n_file, n_rank) {
-                    None => possible_moves.push(moves),
-                    Some(piece) => {
-                        if piece.color() != color {
-                            possible_moves.push(moves);
-                        }
-                        break;
-                    }
-                }
-                f = n_file;
-                r = n_rank;
-            }
-        }
-        possible_moves
+        self.generate_ray_moves(from, color, selected_offsets, piece.max_steps())
     }
 
     fn generate_pawn_moves(&self, from: (i8, i8)) -> Vec<Move> {
