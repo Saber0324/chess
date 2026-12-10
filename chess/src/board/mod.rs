@@ -56,10 +56,10 @@ impl Board {
                 if let Some(piece) = square {
                     print!("{}", piece.display());
                 } else {
-                    print!(".")
+                    print!(".");
                 }
             }
-            println!()
+            println!();
         }
     }
 
@@ -93,7 +93,7 @@ impl Default for Board {
         let mut board = Self::new();
 
         for (file, make) in BACK_RANK.into_iter().enumerate() {
-            let file = file as i8;
+            let file = i8::try_from(file).expect("Shouldn't overflow");
             board.replace_by_index(file, Some(make(Color::White)));
             board.replace_by_index(56 + file, Some(make(Color::Black)));
         }
@@ -118,7 +118,7 @@ mod apply_move_tests {
 
         assert_eq!(board.squares, before.squares);
         assert_eq!(board.player_turn, before.player_turn);
-        assert!(board.moves.is_empty());
+        assert_eq!(board.moves, [] as [Move; 0]);
     }
 
     #[test]

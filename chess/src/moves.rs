@@ -10,8 +10,8 @@ pub struct Move {
 impl Move {
     /// Creates a new `Move` starting at `source` and finishing at `dest`.
     /// With an optional `promotion` field.
-    pub fn new(source: (i8, i8), dest: (i8, i8), promotion: Option<Piece>) -> Move {
-        Move {
+    pub fn new(source: (i8, i8), dest: (i8, i8), promotion: Option<Piece>) -> Self {
+        Self {
             source,
             dest,
             promotion,

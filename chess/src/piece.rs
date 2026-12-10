@@ -28,27 +28,27 @@ impl Piece {
     /// Returns the inner `Color` of `self`.
     pub fn color(self) -> Color {
         match self {
-            Piece::Pawn(c)
-            | Piece::King(c)
-            | Piece::Queen(c)
-            | Piece::Bishop(c)
-            | Piece::Knight(c)
-            | Piece::Rook(c) => c,
+            Self::Pawn(c)
+            | Self::King(c)
+            | Self::Queen(c)
+            | Self::Bishop(c)
+            | Self::Knight(c)
+            | Self::Rook(c) => c,
         }
     }
 
     /// Displays the pieces as their FEN symbol.
     pub fn display(self) -> char {
         let disp = match self {
-            Piece::Pawn(_) => 'P',
-            Piece::King(_) => 'K',
-            Piece::Queen(_) => 'Q',
-            Piece::Bishop(_) => 'B',
-            Piece::Knight(_) => 'N',
-            Piece::Rook(_) => 'R',
+            Self::Pawn(_) => 'P',
+            Self::King(_) => 'K',
+            Self::Queen(_) => 'Q',
+            Self::Bishop(_) => 'B',
+            Self::Knight(_) => 'N',
+            Self::Rook(_) => 'R',
         };
 
-        if let Color::Black = self.color() {
+        if self.color() == Color::Black {
             disp.to_ascii_lowercase()
         } else {
             disp
@@ -56,21 +56,21 @@ impl Piece {
     }
 
     /// Returns the constructor of each piece.
-    pub const ALL: [fn(Color) -> Piece; 6] = [
-        Piece::Pawn,
-        Piece::King,
-        Piece::Queen,
-        Piece::Rook,
-        Piece::Bishop,
-        Piece::Knight,
+    pub const ALL: [fn(Color) -> Self; 6] = [
+        Self::Pawn,
+        Self::King,
+        Self::Queen,
+        Self::Rook,
+        Self::Bishop,
+        Self::Knight,
     ];
 
     /// Returns the max steps a piece can make from one point of the board
     /// to another.
     pub fn max_steps(self) -> i8 {
         match self {
-            Piece::Pawn(_) => 2,
-            Piece::King(_) | Piece::Knight(_) => 1,
+            Self::Pawn(_) => 2,
+            Self::King(_) | Self::Knight(_) => 1,
             _ => 7,
         }
     }

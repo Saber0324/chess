@@ -14,7 +14,10 @@ const SPANISH: &[&str] = &[
 /// Converts a square like "e2" into the engine's (file, rank), with a1 = (0, 0).
 fn square(s: &str) -> (i8, i8) {
     let b = s.as_bytes();
-    ((b[0] - b'a') as i8, (b[1] - b'1') as i8)
+    (
+        i8::try_from(b[0] - b'a').expect("Shouldn't overflow"),
+        i8::try_from(b[1] - b'1').expect("Shouldn't overflow"),
+    )
 }
 
 fn parse(uci: &str) -> Move {
@@ -23,7 +26,9 @@ fn parse(uci: &str) -> Move {
 
 fn clear_screen() {
     print!("\x1B[2J\x1B[1;1H");
-    io::stdout().flush().unwrap();
+    io::stdout()
+        .flush()
+        .expect("Should be able to flush stdout");
 }
 
 fn main() {

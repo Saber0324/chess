@@ -6,7 +6,8 @@ use crate::board::CastleRights;
 impl Board {
     /// Returns the contents of the square at `file` and `rank`.
     pub fn get_square(&self, file: i8, rank: i8) -> Option<Piece> {
-        self.squares[Board::get_index(file, rank) as usize]
+        let idx = usize::try_from(Self::get_index(file, rank)).ok()?;
+        self.squares.get(idx).copied().flatten()
     }
 
     /// Returns the index of the square at `file` and `rank`.
@@ -38,13 +39,15 @@ impl Board {
 
     /// Replaces the contents of the square at `file` and `rank` for `piece`.
     pub fn replace(&mut self, file: i8, rank: i8, piece: Option<Piece>) {
-        let index = Board::get_index(file, rank);
-        self.squares[index as usize] = piece;
+        let Ok(index) = usize::try_from(Self::get_index(file, rank)) else {
+            return;
+        };
+        self.squares[index] = piece;
     }
 
     /// Replaces the contents of the square at `index` for `piece`.
     pub fn replace_by_index(&mut self, index: i8, piece: Option<Piece>) {
-        self.replace(Board::file_of(index), Board::rank_of(index), piece);
+        self.replace(Self::file_of(index), Self::rank_of(index), piece);
     }
 
     /// Replaces a whole `rank` for `piece`.

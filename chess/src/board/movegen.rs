@@ -16,7 +16,7 @@ impl Board {
         let (file, rank) = square;
         for &(file_steps, rank_steps) in steps {
             let (mut f, mut r) = (file, rank);
-            while let Some((nf, nr)) = Board::offset(f, r, file_steps, rank_steps) {
+            while let Some((nf, nr)) = Self::offset(f, r, file_steps, rank_steps) {
                 if let Some(p) = self.get_square(nf, nr) {
                     if p.color() == by && kind(&p) {
                         return true;
@@ -40,7 +40,7 @@ impl Board {
         for &(df, dr) in offsets {
             let mut pos = from;
             for _ in 0..max_steps {
-                let Some(next) = Board::offset(pos.0, pos.1, df, dr) else {
+                let Some(next) = Self::offset(pos.0, pos.1, df, dr) else {
                     break;
                 };
                 let m = Move::new(from, next, None);
@@ -63,21 +63,21 @@ impl Board {
     pub(super) fn is_square_attacked(&self, square: (i8, i8), by: Color) -> bool {
         let (file, rank) = square;
 
-        let pawn_back = if let Color::White = by { -1 } else { 1 };
+        let pawn_back = if by == Color::White { -1 } else { 1 };
 
-        let knight = Board::KNIGHT_OFFSETS.iter().any(|&(df, dr)| {
+        let knight = Self::KNIGHT_OFFSETS.iter().any(|&(df, dr)| {
             self.has_piece_at(file + df, rank + dr, by, |p| matches!(p, Piece::Knight(_)))
         });
-        let king = Board::KING_OFFSETS.iter().any(|&(df, dr)| {
+        let king = Self::KING_OFFSETS.iter().any(|&(df, dr)| {
             self.has_piece_at(file + df, rank + dr, by, |p| matches!(p, Piece::King(_)))
         });
         let pawn = [(-1, pawn_back), (1, pawn_back)].iter().any(|&(df, dr)| {
             self.has_piece_at(file + df, rank + dr, by, |p| matches!(p, Piece::Pawn(_)))
         });
-        let rook_or_queen = self.ray_attacks(square, Board::ROOK_OFFSETS, by, |p| {
+        let rook_or_queen = self.ray_attacks(square, Self::ROOK_OFFSETS, by, |p| {
             matches!(p, Piece::Rook(_) | Piece::Queen(_))
         });
-        let bishop_or_queen = self.ray_attacks(square, Board::BISHOP_OFFSETS, by, |p| {
+        let bishop_or_queen = self.ray_attacks(square, Self::BISHOP_OFFSETS, by, |p| {
             matches!(p, Piece::Bishop(_) | Piece::Queen(_))
         });
 
@@ -88,10 +88,10 @@ impl Board {
 impl CastleRights {
     pub(super) fn castle_offsets(self) -> &'static [(i8, i8)] {
         match self {
-            CastleRights::QueenSide => &[(-2, 0)],
-            CastleRights::KingSide => &[(2, 0)],
-            CastleRights::None => &[],
-            CastleRights::Both => &[(-2, 0), (2, 0)],
+            Self::QueenSide => &[(-2, 0)],
+            Self::KingSide => &[(2, 0)],
+            Self::None => &[],
+            Self::Both => &[(-2, 0), (2, 0)],
         }
     }
 }
@@ -148,7 +148,7 @@ impl Board {
 
         let color = match self.get_square(file, rank) {
             Some(piece) => piece.color(),
-            None => return Vec::with_capacity(0),
+            None => return Vec::new(),
         };
 
         let selected_offsets = self.get_castle_rights(color).castle_offsets();
@@ -166,12 +166,12 @@ impl Board {
 
         let (piece, color) = match self.get_square(file, rank) {
             Some(piece) => (piece, piece.color()),
-            None => return Vec::with_capacity(0),
+            None => return Vec::new(),
         };
 
         let selected_offsets = match piece {
-            Piece::Knight(_) => Board::KNIGHT_OFFSETS,
-            Piece::King(_) => Board::KING_OFFSETS,
+            Piece::Knight(_) => Self::KNIGHT_OFFSETS,
+            Piece::King(_) => Self::KING_OFFSETS,
             other => panic!("{other:?} does not use jumping moves."),
         };
 
@@ -183,19 +183,19 @@ impl Board {
 
         let (piece, color) = match self.get_square(file, rank) {
             Some(piece) => (piece, piece.color()),
-            None => return Vec::with_capacity(0),
+            None => return Vec::new(),
         };
 
         let queen_offsets = {
             let mut result: [(i8, i8); 8] = [(0, 0); 8];
-            result[..Board::ROOK_OFFSETS.len()].copy_from_slice(Board::ROOK_OFFSETS);
-            result[Board::ROOK_OFFSETS.len()..].copy_from_slice(Board::BISHOP_OFFSETS);
+            result[..Self::ROOK_OFFSETS.len()].copy_from_slice(Self::ROOK_OFFSETS);
+            result[Self::ROOK_OFFSETS.len()..].copy_from_slice(Self::BISHOP_OFFSETS);
             result
         };
 
         let selected_offsets = match piece {
-            Piece::Rook(_) => Board::ROOK_OFFSETS,
-            Piece::Bishop(_) => Board::BISHOP_OFFSETS,
+            Piece::Rook(_) => Self::ROOK_OFFSETS,
+            Piece::Bishop(_) => Self::BISHOP_OFFSETS,
             Piece::Queen(_) => queen_offsets.as_slice(),
             other => panic!("{other:?} does not use sliding moves."),
         };
@@ -208,7 +208,7 @@ impl Board {
 
         let color = match self.get_square(file, rank) {
             Some(piece) => piece.color(),
-            None => return Vec::with_capacity(0),
+            None => return Vec::new(),
         };
 
         let (direction, start_rank): (i8, i8) = match color {
@@ -224,7 +224,7 @@ impl Board {
 
         let mut possible_moves = vec![];
         for (file_steps, rank_steps) in forward_steps {
-            if let Some((n_file, n_rank)) = Board::offset(file, rank, file_steps, rank_steps) {
+            if let Some((n_file, n_rank)) = Self::offset(file, rank, file_steps, rank_steps) {
                 if self.get_square(n_file, n_rank).is_some() {
                     break;
                 }
@@ -234,7 +234,7 @@ impl Board {
 
         let attack_offsets = [(-1, direction), (1, direction)];
         for (file_steps, rank_steps) in attack_offsets {
-            if let Some((n_file, n_rank)) = Board::offset(file, rank, file_steps, rank_steps)
+            if let Some((n_file, n_rank)) = Self::offset(file, rank, file_steps, rank_steps)
                 && let Some(piece) = self.get_square(n_file, n_rank)
                 && piece.color() != color
             {
@@ -243,7 +243,7 @@ impl Board {
         }
 
         if let Some((e_file, e_rank)) = self.en_passant {
-            let direction = if let Color::White = color { 1 } else { -1 };
+            let direction = if color == Color::White { 1 } else { -1 };
 
             let right_file = { if file == 7 { false } else { file + 1 == e_file } };
 
@@ -266,7 +266,7 @@ mod tests {
     use super::*;
     use std::collections::HashSet;
 
-    fn check_moves_from_a1(piece: Piece, expected_moves: HashSet<Move>) {
+    fn check_moves_from_a1(piece: Piece, expected_moves: &HashSet<Move>) {
         let mut board = Board::new();
         board.replace(0, 0, Some(piece));
         board.white_castle_rights = CastleRights::None;
@@ -276,7 +276,7 @@ mod tests {
                 .generate_moves((0, 0), piece)
                 .into_iter()
                 .collect::<HashSet<Move>>(),
-            expected_moves
+            *expected_moves
         );
     }
 
@@ -291,7 +291,7 @@ mod tests {
             HashSet::from_iter(moves)
         };
 
-        check_moves_from_a1(Piece::Knight(Color::White), expected_moves);
+        check_moves_from_a1(Piece::Knight(Color::White), &expected_moves);
     }
 
     #[test]
@@ -305,7 +305,7 @@ mod tests {
             HashSet::from_iter(moves)
         };
 
-        check_moves_from_a1(Piece::King(Color::White), expected_moves);
+        check_moves_from_a1(Piece::King(Color::White), &expected_moves);
     }
 
     #[test]
@@ -319,7 +319,7 @@ mod tests {
             moves.into_iter().collect()
         };
 
-        check_moves_from_a1(Piece::Rook(Color::White), expected_moves);
+        check_moves_from_a1(Piece::Rook(Color::White), &expected_moves);
     }
 
     #[test]
@@ -332,7 +332,7 @@ mod tests {
             moves.into_iter().collect()
         };
 
-        check_moves_from_a1(Piece::Bishop(Color::White), expected_moves);
+        check_moves_from_a1(Piece::Bishop(Color::White), &expected_moves);
     }
 
     #[test]
@@ -347,7 +347,7 @@ mod tests {
             moves.into_iter().collect()
         };
 
-        check_moves_from_a1(Piece::Queen(Color::White), expected_moves);
+        check_moves_from_a1(Piece::Queen(Color::White), &expected_moves);
     }
 
     #[test]

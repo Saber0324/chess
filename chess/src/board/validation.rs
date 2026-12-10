@@ -22,7 +22,7 @@ impl Board {
         match source_piece {
             Piece::Pawn(_) => {
                 let pawn_direction = {
-                    if let Color::White = source_piece.color() {
+                    if source_piece.color() == Color::White {
                         1
                     } else {
                         -1
@@ -106,7 +106,9 @@ impl Board {
         let (new_file, new_rank) = m.dest;
 
         let kind = self.classify(m);
-        let piece = self.get_square(file, rank).unwrap();
+        let piece = self
+            .get_square(file, rank)
+            .expect("There should be a piece in the square");
 
         self.en_passant = None;
 
@@ -124,7 +126,7 @@ impl Board {
         match kind {
             MoveKind::EnPassant => self.replace(new_file, rank, None),
             MoveKind::DoublePush => {
-                self.en_passant = Some((file, (rank + new_rank) / 2));
+                self.en_passant = Some((file, i8::midpoint(rank, new_rank)));
             }
             MoveKind::CastleKingSide => {
                 self.replace(7, rank, None);
@@ -134,7 +136,7 @@ impl Board {
                 self.replace(0, rank, None);
                 self.replace(3, rank, Some(Piece::Rook(piece.color())));
             }
-            _ => {}
+            MoveKind::Normal => {}
         }
 
         self.replace(file, rank, None);
@@ -155,8 +157,7 @@ impl Board {
         let updated = match (current, queen_side) {
             (CastleRights::Both, true) => CastleRights::KingSide,
             (CastleRights::Both, false) => CastleRights::QueenSide,
-            (CastleRights::QueenSide, true) => CastleRights::None,
-            (CastleRights::KingSide, false) => CastleRights::None,
+            (CastleRights::QueenSide, true) | (CastleRights::KingSide, false) => CastleRights::None,
             _ => current,
         };
         self.set_castle_rights(color, updated);
