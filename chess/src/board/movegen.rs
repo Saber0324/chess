@@ -44,10 +44,10 @@ impl Board {
         let pawn = [(-1, pawn_back), (1, pawn_back)].iter().any(|&(df, dr)| {
             self.has_piece_at(file + df, rank + dr, by, |p| matches!(p, Piece::Pawn(_)))
         });
-        let rook_or_queen = self.ray_attacks(square, &Board::ROOK_OFFSETS, by, |p| {
+        let rook_or_queen = self.ray_attacks(square, Board::ROOK_OFFSETS, by, |p| {
             matches!(p, Piece::Rook(_) | Piece::Queen(_))
         });
-        let bishop_or_queen = self.ray_attacks(square, &Board::BISHOP_OFFSETS, by, |p| {
+        let bishop_or_queen = self.ray_attacks(square, Board::BISHOP_OFFSETS, by, |p| {
             matches!(p, Piece::Bishop(_) | Piece::Queen(_))
         });
 
@@ -55,9 +55,20 @@ impl Board {
     }
 }
 
+impl CastleRights {
+    pub(super) fn castle_offsets(self) -> &'static [(i8, i8)] {
+        match self {
+            CastleRights::QueenSide => &[(-2, 0)],
+            CastleRights::KingSide => &[(2, 0)],
+            CastleRights::None => &[],
+            CastleRights::Both => &[(-2, 0), (2, 0)],
+        }
+    }
+}
+
 impl Board {
     // Offsets constants
-    const KNIGHT_OFFSETS: [(i8, i8); 8] = [
+    const KNIGHT_OFFSETS: &'static [(i8, i8)] = &[
         (2, 1),
         (2, -1),
         (-2, 1),
@@ -68,7 +79,7 @@ impl Board {
         (-1, -2),
     ];
 
-    const KING_OFFSETS: [(i8, i8); 8] = [
+    const KING_OFFSETS: &'static [(i8, i8)] = &[
         (-1, -1),
         (0, -1),
         (1, -1),
@@ -79,9 +90,9 @@ impl Board {
         (-1, 0),
     ];
 
-    const ROOK_OFFSETS: [(i8, i8); 4] = [(1, 0), (-1, 0), (0, 1), (0, -1)];
+    const ROOK_OFFSETS: &[(i8, i8)] = &[(1, 0), (-1, 0), (0, 1), (0, -1)];
 
-    const BISHOP_OFFSETS: [(i8, i8); 4] = [(-1, -1), (1, -1), (1, 1), (-1, 1)];
+    const BISHOP_OFFSETS: &'static [(i8, i8)] = &[(-1, -1), (1, -1), (1, 1), (-1, 1)];
 }
 
 impl Board {
@@ -110,12 +121,7 @@ impl Board {
             None => return Vec::with_capacity(0),
         };
 
-        let selected_offsets: &[(i8, i8)] = match self.get_castle_rights(color) {
-            CastleRights::QueenSide => &[(-2, 0)],
-            CastleRights::KingSide => &[(2, 0)],
-            CastleRights::None => &[],
-            CastleRights::Both => &[(-2, 0), (2, 0)],
-        };
+        let selected_offsets = self.get_castle_rights(color).castle_offsets();
 
         let mut possible_moves = Vec::new();
         for (file_steps, rank_steps) in selected_offsets {
@@ -146,7 +152,7 @@ impl Board {
 
         let mut possible_moves = Vec::new();
         for (file_steps, rank_steps) in selected_offets {
-            if let Some((n_file, n_rank)) = Board::offset(file, rank, file_steps, rank_steps) {
+            if let Some((n_file, n_rank)) = Board::offset(file, rank, *file_steps, *rank_steps) {
                 let blocked_by_own = matches!(self.get_square(n_file, n_rank), Some(piece) if piece.color() == color);
                 if !blocked_by_own {
                     let m = Move::new(from, (n_file, n_rank), None);
@@ -167,13 +173,14 @@ impl Board {
 
         let queen_offsets = {
             let mut result: [(i8, i8); 8] = [(0, 0); 8];
-            result[..Board::ROOK_OFFSETS.len()].copy_from_slice(&Board::ROOK_OFFSETS);
-            result[Board::ROOK_OFFSETS.len()..].copy_from_slice(&Board::BISHOP_OFFSETS);
+            result[..Board::ROOK_OFFSETS.len()].copy_from_slice(Board::ROOK_OFFSETS);
+            result[Board::ROOK_OFFSETS.len()..].copy_from_slice(Board::BISHOP_OFFSETS);
             result
         };
+
         let selected_offets = match piece {
-            Piece::Rook(_) => Board::ROOK_OFFSETS.as_slice(),
-            Piece::Bishop(_) => Board::BISHOP_OFFSETS.as_slice(),
+            Piece::Rook(_) => Board::ROOK_OFFSETS,
+            Piece::Bishop(_) => Board::BISHOP_OFFSETS,
             Piece::Queen(_) => queen_offsets.as_slice(),
             other => panic!("{other:?} does not use sliding moves."),
         };
