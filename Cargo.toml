@@ -1,8 +1,6 @@
 [workspace]
 resolver = "3"
-members = [
-  "chess", "tui",
-]
+members = ["chess"]
 
 [workspace.lints.clippy]
 pedantic = { level = "warn", priority = -1 }
@@ -27,4 +25,3 @@ needless_bool = "deny"
 allow_attributes = "warn"
 dbg_macro = "warn"
 clone_on_ref_ptr = "warn"
-
