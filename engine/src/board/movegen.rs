@@ -251,7 +251,10 @@ impl Board {
 
             let capture_rank = rank + direction == e_rank;
 
-            let enemy_pawn = self.get_square(e_file, rank).is_some();
+            let enemy_pawn = matches!(
+                self.get_square(e_file, rank),
+                Some(p @ Piece::Pawn(_)) if p.color() != color
+            );
 
             if ((right_file || left_file) && capture_rank) && enemy_pawn {
                 possible_moves.push(Move::new((file, rank), (e_file, e_rank), None));
