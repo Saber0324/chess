@@ -98,7 +98,7 @@ impl CastleRights {
 
 impl Board {
     // Offsets constants
-    const KNIGHT_OFFSETS: &'static [(i8, i8)] = &[
+    const KNIGHT_OFFSETS: &[(i8, i8)] = &[
         (2, 1),
         (2, -1),
         (-2, 1),
@@ -109,7 +109,7 @@ impl Board {
         (-1, -2),
     ];
 
-    const KING_OFFSETS: &'static [(i8, i8)] = &[
+    const KING_OFFSETS: &[(i8, i8)] = &[
         (-1, -1),
         (0, -1),
         (1, -1),
@@ -122,7 +122,18 @@ impl Board {
 
     const ROOK_OFFSETS: &[(i8, i8)] = &[(1, 0), (-1, 0), (0, 1), (0, -1)];
 
-    const BISHOP_OFFSETS: &'static [(i8, i8)] = &[(-1, -1), (1, -1), (1, 1), (-1, 1)];
+    const BISHOP_OFFSETS: &[(i8, i8)] = &[(-1, -1), (1, -1), (1, 1), (-1, 1)];
+
+    const QUEEN_OFFSETS: &[(i8, i8)] = &[
+        (1, 0),
+        (-1, 0),
+        (0, 1),
+        (0, -1),
+        (-1, -1),
+        (1, -1),
+        (1, 1),
+        (-1, 1),
+    ];
 }
 
 impl Board {
@@ -186,17 +197,10 @@ impl Board {
             None => return Vec::new(),
         };
 
-        let queen_offsets = {
-            let mut result: [(i8, i8); 8] = [(0, 0); 8];
-            result[..Self::ROOK_OFFSETS.len()].copy_from_slice(Self::ROOK_OFFSETS);
-            result[Self::ROOK_OFFSETS.len()..].copy_from_slice(Self::BISHOP_OFFSETS);
-            result
-        };
-
         let selected_offsets = match piece {
             Piece::Rook(_) => Self::ROOK_OFFSETS,
             Piece::Bishop(_) => Self::BISHOP_OFFSETS,
-            Piece::Queen(_) => queen_offsets.as_slice(),
+            Piece::Queen(_) => Self::QUEEN_OFFSETS,
             other => panic!("{other:?} does not use sliding moves."),
         };
 
